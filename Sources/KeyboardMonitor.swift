@@ -326,6 +326,9 @@ final class KeyboardMonitor {
     }
 
     func convertSelectionOrUndo() {
+        // Never touch password fields / secure input
+        if IsSecureEventInputEnabled() { return }
+
         // 1. Undo a recent auto-switch
         if let last = lastAutoSwitch,
            Date().timeIntervalSince(last.timestamp) < 15.0,
@@ -397,6 +400,9 @@ final class KeyboardMonitor {
     }
 
     private func transformSelection(_ transform: @escaping (String) -> String) {
+        // Also covers case change, which falls back to retyping the last word
+        if IsSecureEventInputEnabled() { return }
+
         let pasteboard = NSPasteboard.general
         let previousContents = pasteboard.string(forType: .string)
         let previousChangeCount = pasteboard.changeCount
